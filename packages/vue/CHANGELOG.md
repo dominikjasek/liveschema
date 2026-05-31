@@ -1,5 +1,13 @@
 # @liveschema/vue
 
+## 3.0.0
+
+### Patch Changes
+
+- 4678783: update readmes
+- Updated dependencies [4678783]
+  - @liveschema/core@2.0.0
+
 ## 2.0.0
 
 ### Minor Changes
