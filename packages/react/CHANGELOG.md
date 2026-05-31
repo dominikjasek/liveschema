@@ -1,5 +1,11 @@
 # @liveschema/react
 
+## 1.1.0
+
+### Minor Changes
+
+- 95cb7f1: update readme and rename active to reachable
+
 ## 3.0.0
 
 ### Patch Changes
