@@ -54,7 +54,7 @@
     "ci": "pnpm run typecheck && pnpm run test && pnpm run build"
   },
   "peerDependencies": {
-    "@liveschema/core": "workspace:*",
+    "@liveschema/core": "workspace:^",
     "react": ">=17"
   },
   "devDependencies": {
