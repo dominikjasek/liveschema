@@ -1,25 +1,23 @@
 # @liveschema/core
 
-Build a typed, branching schema from any [Standard Schema](https://standardschema.dev) validators (Zod, Valibot, ArkType, Effect Schema, …). The inferred value type is a **discriminated union** over every reachable branch — and at runtime, given the current values, you get the **ordered list of currently-reachable fields**.
+A typed schema for **conditional forms** — declare which fields appear when, in one place, and get back:
 
-Same definition powers:
+- The **live list of fields to render** given the current values.
+- A **per-branch-narrowed value type** (a discriminated union — fields gated by an equality `.when()` are required in their branch).
+- A **Standard Schema validator** for form libraries and backend endpoints.
 
-- **Conditional forms** — single-page or multi-step, the live field list re-derives as values change.
-- **Backend validation** — feed a request body through `toStandardSchema(schema)` and reject shapes that don't match any reachable branch.
-- **Anywhere you have branching data** — surveys, decision trees, configuration with conditional sections.
+Bring your own form library (React Hook Form, TanStack Form, vee-validate, plain state) and renderer. `liveschema` owns the branching logic; the UI stays yours.
 
-The package returns _data_ (a list of fields, or a Standard Schema validator). It doesn't manage UI, navigation, errors, or form state — those belong to the consumer.
+> **Using React or Vue?** Reach for [`@liveschema/react`](https://www.npmjs.com/package/@liveschema/react) or [`@liveschema/vue`](https://www.npmjs.com/package/@liveschema/vue) instead — they wrap this package in a `useLiveSchema()` hook/composable that re-derives the reachable-field set as form state changes.
 
 ## Motivation
 
-Branching-logic schemas, but headless and typed — your validator of choice is the source of truth, and the branch type narrows the inferred values.
+Conditional forms today force a tradeoff:
 
-Existing tools fall into two camps that each leave something on the table:
+- **Survey libraries** (SurveyJS, JSON-Schema-based) — branching is built in, but they own the renderer and return untyped output.
+- **Form libraries** (React Hook Form, TanStack Form, vee-validate, …) — headless and typed, but the branching logic ends up scattered across JSX/template gates, and TypeScript can't narrow required fields per branch.
 
-- **Config-driven survey libraries** (JSON schemas, visibility expressions parsed at runtime) ship their own renderer and return untyped result bags — TypeScript can't see the branches.
-- **Generic form libraries** (React Hook Form, TanStack Form, vee-validate, Formik, …) handle field state and validation, but _branching_ is left to the consumer, and there's no inference from "which branch is active" to "which fields are now required."
-
-`liveschema` fills the gap: the **schema is the source of truth**, branching is a typed builder DSL, and the inferred value type is a discriminated union — so inside a narrowed branch, fields that were optional in the union become required.
+`liveschema` puts branching **in the schema itself**. One source of truth, typed end-to-end — no business logic hidden in your output HTML.
 
 ## Install
 
@@ -56,46 +54,26 @@ const fields = reachableFields(schema, { name: 'Ada', animal: 'dog' })
 
 ## DSL
 
-### `.field(key, schema)`
+| Method                             | Fires at runtime when            | Effect on the inferred type                                      |
+| ---------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
+| `.field(key, schema)`              | always                           | adds the field                                                   |
+| `.when({k: literal, ...}, b => …)` | every listed key matches literal | new fields **required** in matching variants (narrows the union) |
+| `.whenAny([p1, p2, …], b => …)`    | any pattern matches              | required in statically-matching variants, optional in others     |
+| `.when((v) => boolean, b => …)`    | predicate is truthy              | optional (TS can't introspect predicates)                        |
 
-Declares a field. The schema is any Standard Schema validator for _that_ field's value. Wrap multiple subfields in an object schema to group them:
+Wrap multiple subfields in an object schema to group them — the value nests:
 
 ```ts
-.field('owner', z.object({
-  name: z.string().min(1),
-  email: z.email(),
-}))
+.field('owner', z.object({ name: z.string().min(1), email: z.email() }))
+// → values.owner.name
 ```
 
-The resulting value is nested: `values.owner.name`.
-
-### `.when({ key: literal }, branch)`
-
-Equality branch. Inner fields are reachable only while every `key=literal` matches the current values. Also narrows the inferred type — inside `.when({ animal: 'dog' }, ...)` the `dogSize` field becomes _required_ on that union variant.
-
-### `.when((values) => boolean, branch)`
-
-Predicate branch. Same gating behavior, but the condition is a function. TypeScript can't reason about arbitrary predicates, so branch fields are added as `Partial` rather than narrowed to required.
-
-### `.whenAny([pattern1, pattern2, ...], branch)`
-
-OR branch — inner fields are reachable when the current values match _any_ pattern. Variants statically matching at least one pattern get the new fields as required; other variants get them as optional.
-
-## Type inference
+Inside a narrowed branch, fields that were optional in the union become required:
 
 ```ts
-import type { InferSchema, InferField } from '@liveschema/core'
-
-type Values = InferSchema<typeof schema> // discriminated union of branches
-type DogSize = InferField<typeof schema, 'dogSize'> // 'small' | 'large'
-```
-
-`Values` is a discriminated union, so destructuring inside a narrowed branch sees required (not optional) fields:
-
-```ts
-function handle(v: Values) {
+function handle(v: InferSchema<typeof schema>) {
   if (v.animal === 'dog') {
-    const size: 'small' | 'large' = v.dogSize // typed required
+    const size: 'small' | 'large' = v.dogSize // required, not optional
   }
 }
 ```
@@ -104,30 +82,19 @@ Use `Partial<Values>` to model in-progress (partially-filled) state.
 
 ## Backend validation
 
-`toStandardSchema(schema)` returns a single Standard Schema that validates the currently-reachable fields. Plug it into any framework that accepts Standard Schema:
+`toStandardSchema(schema)` returns a Standard Schema validator that covers the currently-reachable fields. Plug it into any framework that accepts Standard Schema:
 
 ```ts
 import { toStandardSchema } from '@liveschema/core'
 
 const standard = toStandardSchema(schema)
-const result = standard['~standard'].validate(await req.json())
-if (result instanceof Promise) {
-  // some validator was async — await it
-} else if (result.issues) {
-  // invalid — return result.issues to the client (e.g. 422 with the issue list)
-} else {
-  // result.value is fully typed and only contains reachable fields
-}
+let result = standard['~standard'].validate(await req.json())
+if (result instanceof Promise) result = await result
+if (result.issues) return new Response(JSON.stringify(result.issues), { status: 422 })
+// result.value is fully typed and only contains reachable fields
 ```
 
-## Pruning orphaned values
-
-When the user changes a branch discriminator (e.g. switches `animal` from `'dog'` to `'cat'`), previously-set values on the abandoned branch (`dogSize`) may stay in your form state. In most setups you don't need to do anything:
-
-- `toStandardSchema(schema)['~standard'].validate(values).value` is rebuilt from scratch each call and only contains keys for currently-reachable fields — so anything you submit through the standard-schema validator is pruned for free.
-- Form libraries that unmount-then-forget orphaned fields handle this for you too (react-hook-form with `shouldUnregister: true`, etc.).
-
-If you're managing raw values state yourself and want to drop orphans eagerly, build a `Set` from `reachableFields()` and filter:
+The validator rebuilds `result.value` from scratch each call, so abandoned-branch values (e.g. `dogSize` after `animal` switched from `'dog'` to `'cat'`) are pruned for free — both on the backend and inside form libraries that submit through it. If you're managing raw state yourself, filter against `reachableFields`:
 
 ```ts
 const keep = new Set(reachableFields(schema, values).map((f) => f.key))

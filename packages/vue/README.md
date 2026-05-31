@@ -1,6 +1,6 @@
 # @liveschema/vue
 
-Vue 3 bindings for [`@liveschema/core`](https://www.npmjs.com/package/@liveschema/core).
+Vue 3 bindings for [`@liveschema/core`](https://www.npmjs.com/package/@liveschema/core). The `useLiveSchema()` composable walks a `liveschema` definition against your form's reactive values and exposes the live reachable-field set — gate templates with a predicate or `v-for` the reachable subset.
 
 ## Install
 
@@ -10,7 +10,7 @@ pnpm add @liveschema/core @liveschema/vue zod
 
 ## Usage
 
-`useLiveSchema(schema, values)` is a composable. `values` accepts a `ref`, a `computed`, a getter, or a plain object — `toValue` unwraps each on every recomputation.
+`values` accepts a `ref`, `computed`, getter, or plain object — `toValue` unwraps it on each recomputation.
 
 ```vue
 <script setup lang="ts">
@@ -20,36 +20,26 @@ import { useLiveSchema } from '@liveschema/vue'
 import { schema } from './schema'
 
 const form = useForm({ validationSchema: toStandardSchema(schema) })
-
-const { fields, reachableFields, isReachableField } = useLiveSchema(schema, () => form.values)
+const { fields, isReachableField } = useLiveSchema(schema, () => form.values)
 </script>
 
 <template>
-  <!-- Predicate works in templates because it reads .value internally. -->
   <PaymentRadios
     v-if="isReachableField('paymentMethod')"
     :options="fields.paymentMethod.enumOptions ?? []"
   />
-
-  <!-- Iterate the reachable subset in source order. -->
-  <Field
-    v-for="(info, key) in reachableFields"
-    :key="key"
-    :name="key"
-    :options="info?.enumOptions ?? []"
-  />
 </template>
 ```
 
-### Return shape
+## Return shape
 
-| Property           | Type                                                                                           | Meaning                                                                                                                               |
-| ------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `fields`           | `ComputedRef<Record<Key, { isReachable: boolean; enumOptions?: readonly string[] }>>`          | Computed ref of every declared field, keyed by field key. Insertion order matches the schema's declaration order.                     |
-| `reachableFields`  | `ComputedRef<Partial<Record<Key, { isReachable: boolean; enumOptions?: readonly string[] }>>>` | Computed ref of the reachable subset; unreachable keys are absent. `Object.keys(reachableFields.value)` gives the live ordered list.  |
-| `isReachableField` | `(key: Key) => boolean`                                                                        | Plain function that reads the current `reachableFields.value` — usable from templates without `.value` and from `<script setup>` too. |
+| Property           | Type                                                      | Meaning                                                                    |
+| ------------------ | --------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `fields`           | `ComputedRef<Record<Key, { isReachable; enumOptions? }>>` | Every declared field, keyed by name, in schema order.                      |
+| `reachableFields`  | `ComputedRef<Partial<typeof fields.value>>`               | The currently-reachable subset; unreachable keys are absent.               |
+| `isReachableField` | `(key) => boolean`                                        | Predicate readable from templates without `.value`. Use for `v-if` gating. |
 
-Keys are typed using `SchemaKeys<typeof schema>` from `@liveschema/core`, so `isReachableField('typo')` is a compile-time error.
+Keys are typed via `SchemaKeys<typeof schema>`, so `isReachableField('typo')` is a compile error. `enumOptions` is only present on enum-like fields — accessing it on a `string`/`boolean` field is a compile error rather than `undefined`.
 
 ## Examples
 
