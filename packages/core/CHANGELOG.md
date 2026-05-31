@@ -1,5 +1,11 @@
 # @liveschema/core
 
+## 1.2.0
+
+### Minor Changes
+
+- 95cb7f1: update readme and rename active to reachable
+
 ## 2.0.0
 
 ### Major Changes
