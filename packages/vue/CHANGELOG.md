@@ -1,5 +1,16 @@
 # @liveschema/vue
 
+## 2.0.0
+
+### Minor Changes
+
+- 95cb7f1: update readme and rename active to reachable
+
+### Patch Changes
+
+- Updated dependencies [95cb7f1]
+  - @liveschema/core@1.2.0
+
 ## 3.0.0
 
 ### Patch Changes
