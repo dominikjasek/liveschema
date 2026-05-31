@@ -1,5 +1,11 @@
 # @liveschema/core
 
+## 2.0.0
+
+### Major Changes
+
+- 4678783: update readmes
+
 ## 1.1.0
 
 ### Minor Changes
