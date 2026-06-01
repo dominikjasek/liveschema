@@ -1,5 +1,11 @@
 # @liveschema/core
 
+## 1.2.1
+
+### Patch Changes
+
+- a286870: update examples and readmes
+
 ## 1.2.0
 
 ### Minor Changes
