@@ -34,6 +34,13 @@ const { values, defineField, errors, handleSubmit } = useForm<Order>({
     mainCourse: 'pizza',
     pizzaSize: 'small',
     toppings: '',
+    pizzaCount: 1,
+    napkinCount: 1,
+    dressingOnSide: false,
+    needsNapkins: false,
+    favoriteItem: '',
+    leaveAtDoor: false,
+    requestedReadyTime: '',
   },
 })
 
@@ -145,7 +152,7 @@ const onSubmit = handleSubmit((data) => {
 
         <label v-if="liveSchemaFields.pizzaCount.isReachable" class="field">
           <span>{{ labels.pizzaCount }}</span>
-          <input v-model="pizzaCount" class="text-input" type="text" />
+          <input v-model.number="pizzaCount" class="text-input" type="number" />
           <p v-if="errors.pizzaCount" class="error">{{ errors.pizzaCount }}</p>
         </label>
 
@@ -173,7 +180,7 @@ const onSubmit = handleSubmit((data) => {
 
         <label v-if="liveSchemaFields.napkinCount.isReachable" class="field">
           <span>{{ labels.napkinCount }}</span>
-          <input v-model="napkinCount" class="text-input" type="text" />
+          <input v-model.number="napkinCount" class="text-input" type="number" />
           <p v-if="errors.napkinCount" class="error">{{ errors.napkinCount }}</p>
         </label>
 

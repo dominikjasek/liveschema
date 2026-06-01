@@ -62,8 +62,8 @@ const errors = validateSchema(order, input)
 
 This monorepo ships runnable examples under [`examples/`](examples):
 
-- [`vue-example/`](examples/vue-example) — `@liveschema/vue` + vee-validate, single-page. [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/dominikjasek-liveschema-sks7e1yx?file=src%2Fschemas.ts)
-- [`tanstack-form-example/`](examples/tanstack-form-example) — `@liveschema/react` + TanStack Form (single-page). [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/github-fcjshzse?file=src%2FFormPage.tsx)
+- [`vue-example/`](examples/vue-example) — `@liveschema/vue` + vee-validate, single-page. [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/liveschema-vue-vee-validate?file=src%2Fschemas.ts)
+- [`tanstack-form-example/`](examples/tanstack-form-example) — `@liveschema/react` + TanStack Form (single-page). [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/liveschema-react-tanstack?file=src%2Fschema.ts)
 
 ## React / Vue hooks
 

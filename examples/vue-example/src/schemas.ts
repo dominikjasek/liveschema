@@ -11,7 +11,7 @@ export const pizzaSizes = ['small', 'medium', 'large'] as const
 export const orderTypes = ['pickup', 'delivery'] as const
 
 export const form = defineSchema()
-  .field('email', z.string().email())
+  .field('email', z.email())
   .field('fullName', z.string().min(2).max(100))
   .field('orderType', z.enum(orderTypes))
   .when({ orderType: 'delivery' }, (b) => b.field('leaveAtDoor', z.boolean()))
@@ -27,7 +27,7 @@ export const form = defineSchema()
   )
   .when({ mainCourse: 'pizza' }, (b) => b.field('toppings', z.string().min(2).max(200)))
   .when({ mainCourse: 'pizza' }, (b) =>
-    b.field('pizzaCount', z.coerce.number().int().min(1).max(20)).when(
+    b.field('pizzaCount', z.coerce.number('This has to be a number').int().min(1).max(20)).when(
       (v) => Number(v.pizzaCount) >= 3,
       (b) => b.field('requestedReadyTime', z.string().min(1).max(100)),
     ),
@@ -37,7 +37,14 @@ export const form = defineSchema()
     b
       .field('needsNapkins', z.boolean().optional())
       .when({ needsNapkins: true }, (b) =>
-        b.field('napkinCount', z.coerce.number().int().min(1).max(20)),
+        b.field(
+          'napkinCount',
+          z.coerce
+            .number('This has to be a number')
+            .int()
+            .min(1)
+            .max(20, "You can't order more than 20 napkins"),
+        ),
       ),
   )
 

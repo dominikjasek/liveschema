@@ -13,7 +13,6 @@
   "ignore": [
     "vanilla-example",
     "vue-example",
-    "react-example",
     "react-hook-form-example",
     "tanstack-form-example",
     "svelte-example",
