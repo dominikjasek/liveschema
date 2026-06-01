@@ -38,7 +38,7 @@ export const form = defineSchema()
   // predicate is placed *inside* the pizza branch so its `v` already has
   // `pizzaCount` on V.
   .when({ mainCourse: 'pizza' }, (b) =>
-    b.field('pizzaCount', z.coerce.number().int().min(1).max(20)).when(
+    b.field('pizzaCount', z.coerce.number('This has to be a number').int().min(1).max(20)).when(
       (v) => Number(v.pizzaCount) >= 3,
       (b) => b.field('requestedReadyTime', z.string().min(1).max(100)),
     ),
@@ -48,7 +48,16 @@ export const form = defineSchema()
     b
       .field('needsNapkins', z.boolean().optional())
       .when({ needsNapkins: true }, (b) =>
-        b.field('napkin', z.object({ count: z.coerce.number().int().min(1).max(20) })),
+        b.field(
+          'napkin',
+          z.object({
+            count: z.coerce
+              .number('This has to be a number')
+              .int()
+              .min(1)
+              .max(20, "You can't order more than 20 napkins"),
+          }),
+        ),
       ),
   )
 

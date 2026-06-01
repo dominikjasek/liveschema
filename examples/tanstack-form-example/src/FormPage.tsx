@@ -32,6 +32,13 @@ export function FormPage() {
       mainCourse: 'pizza',
       pizzaSize: 'small',
       toppings: '',
+      pizzaCount: 1,
+      napkin: { count: 1 },
+      dressingOnSide: false,
+      needsNapkins: false,
+      favoriteItem: '',
+      leaveAtDoor: false,
+      requestedReadyTime: '',
     } as FormValuesFlat,
     validationLogic: revalidateLogic(),
     validators: {
@@ -248,9 +255,9 @@ export function FormPage() {
                     <span>{labels.pizzaCount}</span>
                     <input
                       className="text-input"
-                      type="text"
+                      type="number"
                       value={field.state.value ?? ''}
-                      onChange={(e) => field.handleChange(e.target.value as never)}
+                      onChange={(e) => field.handleChange(Number(e.target.value))}
                       onBlur={field.handleBlur}
                     />
                     <FieldError errors={field.state.meta.errors} />
@@ -316,9 +323,9 @@ export function FormPage() {
                     <span>{labels.napkin}</span>
                     <input
                       className="text-input"
-                      type="text"
+                      type="number"
                       value={field.state.value ?? ''}
-                      onChange={(e) => field.handleChange(e.target.value as never)}
+                      onChange={(e) => field.handleChange(Number(e.target.value))}
                       onBlur={field.handleBlur}
                     />
                     <FieldError errors={field.state.meta.errors} />

@@ -159,8 +159,6 @@ return (
 )
 ```
 
-End-to-end: [examples/react-example/src/steps/index.tsx](../../examples/react-example/src/steps/index.tsx).
-
 ### Per-field validation
 
 Either rendering shape can drive per-field validation — useful for "Next" buttons in wizards or blur-time validation:
@@ -178,8 +176,8 @@ if (result instanceof Promise) {
 
 End-to-end examples:
 
-- [examples/vue-example](../../examples/vue-example) — Vue 3 + vee-validate (single-page) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/dominikjasek-liveschema-sks7e1yx?file=src%2Fschemas.ts)
-- [examples/tanstack-form-example](../../examples/tanstack-form-example) — React + TanStack Form (single-page) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/github-fcjshzse?file=src%2FFormPage.tsx)
+- [examples/vue-example](../../examples/vue-example) — Vue 3 + vee-validate (single-page) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/liveschema-vue-vee-validate?file=src%2Fschemas.ts)
+- [examples/tanstack-form-example](../../examples/tanstack-form-example) — React + TanStack Form (single-page) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/liveschema-react-tanstack?file=src%2Fschema.ts)
 
 ## API
 

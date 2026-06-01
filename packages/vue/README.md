@@ -43,4 +43,4 @@ Keys are typed via `SchemaKeys<typeof schema>`, so `isReachableField('typo')` is
 
 ## Examples
 
-- [examples/vue-example](../../examples/vue-example) — Vue 3 + vee-validate (single-page) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/dominikjasek-liveschema-sks7e1yx?file=src%2Fschemas.ts)
+- [examples/vue-example](../../examples/vue-example) — Vue 3 + vee-validate (single-page) [![Open in StackBlitz](https://stackblitz.com/edit/liveschema-vue-vee-validate?file=src%2Fschemas.ts)
