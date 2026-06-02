@@ -133,7 +133,7 @@ If you're using `@liveschema/react` / `@liveschema/vue`, the hook returns the ke
 
 ### 2. Dynamic for-loop with a renderer map
 
-When you have many similar fields (one-field-per-screen wizards, dense surveys), iterate `reachableFields(...)` and dispatch each field to a small renderer keyed by field name:
+When you have many similar fields (one-field-per-screen wizards, dense surveys) and don't need to customize each field, you can iterate `reachableFields(...)` and dispatch each field to a small renderer keyed by field name:
 
 ```tsx
 import { Fragment } from 'react'
@@ -159,22 +159,7 @@ return (
 )
 ```
 
-### Per-field validation
-
-Either rendering shape can drive per-field validation — useful for "Next" buttons in wizards or blur-time validation:
-
-```ts
-const result = field.schema['~standard'].validate(values[field.key])
-if (result instanceof Promise) {
-  // handle async validators
-} else if (result.issues) {
-  // route result.issues to your form library's field errors
-} else {
-  setValue(field.key, result.value) // persist coerced value
-}
-```
-
-End-to-end examples:
+## End-to-end examples:
 
 - [examples/vue-example](../../examples/vue-example) — Vue 3 + vee-validate (single-page) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/liveschema-vue-vee-validate?file=src%2Fschemas.ts)
 - [examples/tanstack-form-example](../../examples/tanstack-form-example) — React + TanStack Form (single-page) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/edit/liveschema-react-tanstack?file=src%2Fschema.ts)
