@@ -1,5 +1,11 @@
 # @liveschema/core
 
+## 1.2.3
+
+### Patch Changes
+
+- bdc0260: update readme
+
 ## 1.2.2
 
 ### Patch Changes
