@@ -10,7 +10,7 @@ pnpm add @liveschema/core @liveschema/react zod
 
 ## Define a schema
 
-Schemas are plain [`@liveschema/core`](https://www.npmjs.com/package/@liveschema/core) definitions — `defineSchema()` plus `.field()` / `.when()` (see core for the full DSL). A minimal `schema.ts`:
+Schemas are plain [`@liveschema/core`](https://www.npmjs.com/package/@liveschema/core) definitions — `defineSchema()` plus `.field()` / `.when()` (see core for the full API). A minimal `schema.ts`:
 
 ```ts
 import { z } from 'zod'

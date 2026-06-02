@@ -85,7 +85,7 @@ const schema = defineSchema()
 - **Branch only where it matters** — write a `.when()` only for the values that add fields. Drop `.when({ animal: 'cat' }, …)` entirely and `'cat'` is still valid as the base record; a `discriminatedUnion` rejects any discriminant value you don't spell out as a full variant.
 - **Any condition, not just literals** — branches can be predicates or cross-field checks (`.when((v) => …)`), which a literal-discriminant union can't express at all.
 
-## DSL
+## API
 
 | Method                             | Fires at runtime when            | Effect on the inferred type                                      |
 | ---------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
