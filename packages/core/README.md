@@ -12,12 +12,14 @@ Bring your own form library (React Hook Form, TanStack Form, vee-validate, plain
 
 ## Motivation
 
-Conditional forms today force a tradeoff:
+**Conditional forms scatter business logic.** The rules for _which fields apply when_ get duplicated across JSX/template `v-if` gates, the validation schema, and any backend checks — three places that quietly drift apart. `liveschema` centralizes that logic in **one typed schema**: the fields you render, the inferred value type, and the validator all derive from it. Change a branch once, and everything follows.
+
+That's the gap left by today's tooling:
 
 - **Survey libraries** (SurveyJS, JSON-Schema-based) — branching is built in, but they own the renderer and return untyped output.
 - **Form libraries** (React Hook Form, TanStack Form, vee-validate, …) — headless and typed, but the branching logic ends up scattered across JSX/template gates, and TypeScript can't narrow required fields per branch.
 
-`liveschema` puts branching **in the schema itself**. One source of truth, typed end-to-end — no business logic hidden in your output HTML.
+`liveschema` centralizes business logic into single place and allows typed end-to-end type safety.
 
 ## Install
 
@@ -51,6 +53,37 @@ const fields = reachableFields(schema, { name: 'Ada', animal: 'dog' })
 //   { key: 'dogSize', schema: <standard schema>, value: undefined },
 // ]
 ```
+
+## Compared to a Zod discriminated union
+
+You _can_ model the same branching as a hand-written `z.discriminatedUnion`. But every variant has to restate the shared fields, and the duplication compounds with each shared field and each branch:
+
+```ts
+// Plain Zod — `name` (and any other shared field) repeated in every variant
+const schema = z.discriminatedUnion('animal', [
+  z.object({
+    name: z.string().min(1),
+    animal: z.literal('dog'),
+    dogSize: z.enum(['small', 'large']),
+  }),
+  z.object({ name: z.string().min(1), animal: z.literal('cat'), indoor: z.boolean() }),
+])
+```
+
+```ts
+// liveschema — shared fields declared once, branches added with `.when()`
+const schema = defineSchema()
+  .field('name', z.string().min(1))
+  .field('animal', z.enum(['dog', 'cat']))
+  .when({ animal: 'dog' }, (b) => b.field('dogSize', z.enum(['small', 'large'])))
+  .when({ animal: 'cat' }, (b) => b.field('indoor', z.boolean()))
+```
+
+`InferSchema<typeof schema>` is the **identical** discriminated union (`name` in both branches, `dogSize` only on `'dog'`, `indoor` only on `'cat'`). The difference is everything around the type:
+
+- **No repetition** — shared fields are declared once, not restated per variant.
+- **Branch only where it matters** — write a `.when()` only for the values that add fields. Drop `.when({ animal: 'cat' }, …)` entirely and `'cat'` is still valid as the base record; a `discriminatedUnion` rejects any discriminant value you don't spell out as a full variant.
+- **Any condition, not just literals** — branches can be predicates or cross-field checks (`.when((v) => …)`), which a literal-discriminant union can't express at all.
 
 ## DSL
 
