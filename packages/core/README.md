@@ -225,5 +225,3 @@ return (
 
 - **Not a form library** — bring your own (TanStack Form, vee-validate, React Hook Form, plain state). The package gives you the reachable-field list; you keep the values.
 - **Not a UI library** — render however you want, keyed by `field.key`.
-- **Doesn't track navigation or phase** (e.g. "fill" vs "review", current-step index) — that's all in the consumer.
-- **Doesn't route validation errors into form-library field state** — the consumer does that with the issues from `field.schema['~standard'].validate(values[field.key])`.
