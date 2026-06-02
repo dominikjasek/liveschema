@@ -105,31 +105,33 @@ const cleaned = Object.fromEntries(Object.entries(values).filter(([k]) => keep.h
 
 Two rendering shapes work well; both are driven from the same schema.
 
-### 1. Static layout, gate each field by `isReachable` (default)
+### 1. Static layout, gate each field by reachability (default)
 
-Most forms have a small, known set of fields with distinct markup per field. Lay out every field statically and gate visibility per-field with `isReachable` from `declaredFields` (which returns every declared field tagged with whether it's currently reachable):
+Most forms have a small, known set of fields with distinct markup per field. Lay out every field statically and gate visibility per-field on whether it's currently reachable. With raw core, build a keyed lookup from `reachableFields(...)` — a field is reachable exactly when it's present in the result:
 
 ```tsx
-const declared = declaredFields(schema, values)
-const f = Object.fromEntries(declared.map((d) => [d.key, d])) as Record<
-  FieldKey,
-  (typeof declared)[number]
->
+import { reachableFields, enumOptions, type SchemaField } from '@liveschema/core'
 
-// pseudo-JSX — one block per field, gated by isReachable:
+const reachable = Object.fromEntries(
+  reachableFields(schema, values).map((f) => [f.key, f]),
+) as Partial<Record<FieldKey, SchemaField<FieldKey>>>
+
+// pseudo-JSX — one block per field, rendered only when reachable:
 return (
   <>
-    {f.email.isReachable && <TextInput name="email" value={values.email} />}
-    {f.orderType.isReachable && (
-      <RadioGroup name="orderType" options={enumOptions(f.orderType.schema) ?? []} />
+    {reachable.email && <TextInput name="email" value={values.email} />}
+    {reachable.orderType && (
+      <RadioGroup name="orderType" options={enumOptions(reachable.orderType.schema) ?? []} />
     )}
-    {f.leaveAtDoor.isReachable && <Checkbox name="leaveAtDoor" />}
+    {reachable.leaveAtDoor && <Checkbox name="leaveAtDoor" />}
     {/* ... */}
   </>
 )
 ```
 
-If you're using `@liveschema/react` / `@liveschema/vue`, the hook returns the keyed-by-name `fields` record directly. End-to-end: [examples/tanstack-form-example/src/FormPage.tsx](../../examples/tanstack-form-example/src/FormPage.tsx).
+End-to-end with raw core: [examples/vanilla-example/src/main.ts](../../examples/vanilla-example/src/main.ts).
+
+If you're using `@liveschema/react` / `@liveschema/vue`, the hook hands you this directly — a keyed `reachableFields` record plus an `isReachableField(key)` predicate to gate with (and a `fields` record carrying `isReachable` for _every_ declared field, if you'd rather render unreachable fields as disabled than unmount them). End-to-end: [examples/tanstack-form-example/src/FormPage.tsx](../../examples/tanstack-form-example/src/FormPage.tsx).
 
 ### 2. Dynamic for-loop with a renderer map
 

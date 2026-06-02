@@ -4,7 +4,6 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter vue-example dev",
     "dev:vue": "pnpm --filter vue-example dev",
     "dev:vanilla": "pnpm --filter vanilla-example dev",
     "dev:tanstack": "pnpm --filter tanstack-form-example dev",
