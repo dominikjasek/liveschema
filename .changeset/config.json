@@ -15,7 +15,6 @@
     "vue-example",
     "react-hook-form-example",
     "tanstack-form-example",
-    "svelte-example",
     "vue-multistep-example"
   ]
 }
