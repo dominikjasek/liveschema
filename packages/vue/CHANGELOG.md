@@ -1,5 +1,11 @@
 # @liveschema/vue
 
+## 1.1.3
+
+### Patch Changes
+
+- 23adaf6: update readme
+
 ## 1.1.2
 
 ### Patch Changes
