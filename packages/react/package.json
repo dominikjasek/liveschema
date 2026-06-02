@@ -1,6 +1,6 @@
 {
   "name": "@liveschema/react",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "React bindings for liveschema. `useLiveSchema(schema, values)` returns every declared field with an `isReachable` flag and enum options, the reachable subset, and an `isReachableField(key)` predicate for conditional rendering.",
   "keywords": [
     "react",
