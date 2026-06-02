@@ -1,5 +1,11 @@
 # @liveschema/react
 
+## 1.1.2
+
+### Patch Changes
+
+- bdc0260: update readme
+
 ## 1.1.1
 
 ### Patch Changes
