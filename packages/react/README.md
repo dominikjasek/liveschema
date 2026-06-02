@@ -8,7 +8,24 @@ React bindings for [`@liveschema/core`](https://www.npmjs.com/package/@liveschem
 pnpm add @liveschema/core @liveschema/react zod
 ```
 
+## Define a schema
+
+Schemas are plain [`@liveschema/core`](https://www.npmjs.com/package/@liveschema/core) definitions — `defineSchema()` plus `.field()` / `.when()` (see core for the full DSL). A minimal `schema.ts`:
+
+```ts
+import { z } from 'zod'
+import { defineSchema } from '@liveschema/core'
+
+export const schema = defineSchema()
+  .field('orderType', z.enum(['pickup', 'delivery']))
+  .when({ orderType: 'delivery' }, (b) => b.field('paymentMethod', z.enum(['card', 'cash'])))
+```
+
+`paymentMethod` only becomes reachable once `orderType` is `'delivery'` — exactly what the hook gates on below.
+
 ## Usage
+
+### Example with react-hook-form
 
 ```tsx
 import { useForm, useWatch } from 'react-hook-form'
@@ -18,16 +35,28 @@ import { useLiveSchema } from '@liveschema/react'
 import { schema } from './schema'
 
 export function MyForm() {
-  const { control } = useForm({ resolver: standardSchemaResolver(toStandardSchema(schema)) })
+  const { register, control } = useForm({
+    resolver: standardSchemaResolver(toStandardSchema(schema)),
+  })
   const values = useWatch({ control })
   const { fields, isReachableField } = useLiveSchema(schema, values)
 
   return (
     <form>
-      {isReachableField('paymentMethod') && (
-        <PaymentRadios options={fields.paymentMethod.enumOptions ?? []} />
-      )}
-      {/* ... */}
+      {fields.orderType.enumOptions?.map((o) => (
+        <label key={o}>
+          <input type="radio" value={o} {...register('orderType')} />
+          {o}
+        </label>
+      ))}
+
+      {isReachableField('paymentMethod') &&
+        fields.paymentMethod.enumOptions?.map((o) => (
+          <label key={o}>
+            <input type="radio" value={o} {...register('paymentMethod')} />
+            {o}
+          </label>
+        ))}
     </form>
   )
 }

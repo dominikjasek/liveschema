@@ -8,9 +8,26 @@ Vue 3 bindings for [`@liveschema/core`](https://www.npmjs.com/package/@liveschem
 pnpm add @liveschema/core @liveschema/vue zod
 ```
 
+## Define a schema
+
+Schemas are plain [`@liveschema/core`](https://www.npmjs.com/package/@liveschema/core) definitions — `defineSchema()` plus `.field()` / `.when()` (see core for the full DSL). A minimal `schema.ts`:
+
+```ts
+import { z } from 'zod'
+import { defineSchema } from '@liveschema/core'
+
+export const schema = defineSchema()
+  .field('orderType', z.enum(['pickup', 'delivery']))
+  .when({ orderType: 'delivery' }, (b) => b.field('paymentMethod', z.enum(['card', 'cash'])))
+```
+
+`paymentMethod` only becomes reachable once `orderType` is `'delivery'` — exactly what the composable gates on below.
+
 ## Usage
 
 `values` accepts a `ref`, `computed`, getter, or plain object — `toValue` unwraps it on each recomputation.
+
+### Example with vee-validate
 
 ```vue
 <script setup lang="ts">
@@ -19,15 +36,26 @@ import { toStandardSchema } from '@liveschema/core'
 import { useLiveSchema } from '@liveschema/vue'
 import { schema } from './schema'
 
-const form = useForm({ validationSchema: toStandardSchema(schema) })
-const { fields, isReachableField } = useLiveSchema(schema, () => form.values)
+const { values, defineField } = useForm({ validationSchema: toStandardSchema(schema) })
+const { fields, isReachableField } = useLiveSchema(schema, values)
+
+// vee-validate models for each field
+const [orderType] = defineField('orderType')
+const [paymentMethod] = defineField('paymentMethod')
 </script>
 
 <template>
-  <PaymentRadios
-    v-if="isReachableField('paymentMethod')"
-    :options="fields.paymentMethod.enumOptions ?? []"
-  />
+  <label v-for="o in fields.orderType.enumOptions" :key="o">
+    <input v-model="orderType" type="radio" :value="o" />
+    {{ o }}
+  </label>
+
+  <template v-if="isReachableField('paymentMethod')">
+    <label v-for="o in fields.paymentMethod.enumOptions" :key="o">
+      <input v-model="paymentMethod" type="radio" :value="o" />
+      {{ o }}
+    </label>
+  </template>
 </template>
 ```
 
