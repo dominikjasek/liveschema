@@ -45,20 +45,18 @@ export const form = defineSchema()
   )
   .when({ mainCourse: 'salad' }, (b) => b.field('dressingOnSide', z.boolean()))
   .whenAny([{ orderType: 'delivery' }, { mainCourse: 'pizza' }], (b) =>
-    b
-      .field('needsNapkins', z.boolean().optional())
-      .when({ needsNapkins: true }, (b) =>
-        b.field(
-          'napkin',
-          z.object({
-            count: z.coerce
-              .number('This has to be a number')
-              .int()
-              .min(1)
-              .max(20, "You can't order more than 20 napkins"),
-          }),
-        ),
+    b.field('needsNapkins', z.boolean().optional()).when({ needsNapkins: true }, (b) =>
+      b.field(
+        'napkin',
+        z.object({
+          count: z.coerce
+            .number('This has to be a number')
+            .int()
+            .min(1)
+            .max(20, "You can't order more than 20 napkins"),
+        }),
       ),
+    ),
   )
 
 export type FormValues = InferSchema<typeof form>
