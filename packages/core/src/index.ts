@@ -1,7 +1,7 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 
 // ---------------------------------------------------------------------------
-// defineSchema — high-level builder DSL. Schema leaves are any Standard Schema
+// defineSchema — high-level builder API. Schema leaves are any Standard Schema
 // validator (Zod, Valibot, ArkType, Effect Schema, ...). Structure (sequencing,
 // equality branches, predicate gates) is expressed via .field() and .when().
 // The resulting value shape is flat — no synthetic wrapper keys.
